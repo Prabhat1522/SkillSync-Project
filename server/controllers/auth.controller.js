@@ -3,6 +3,16 @@ import User from '../models/User.js';
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../utils/jwt.utils.js';
 import { sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail } from '../utils/email.utils.js';
 
+const getRefreshCookieOptions = () => {
+    const isProd = process.env.NODE_ENV === 'production';
+    return {
+        httpOnly: true,
+        secure: isProd,
+        // Cross-origin frontend (e.g. Vercel) + backend (e.g. Render) requires SameSite=None over HTTPS
+        sameSite: isProd ? 'none' : 'lax',
+    };
+};
+
 export const register = async (req, res, next) => {
     try {
         const {
@@ -56,9 +66,7 @@ export const register = async (req, res, next) => {
         await user.save();
 
         res.cookie('refreshToken', refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
+            ...getRefreshCookieOptions(),
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         });
 
@@ -95,9 +103,7 @@ export const login = async (req, res, next) => {
         await user.save();
 
         res.cookie('refreshToken', refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
+            ...getRefreshCookieOptions(),
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
@@ -122,7 +128,7 @@ export const logout = async (req, res, next) => {
             }
         }
         
-        res.clearCookie('refreshToken');
+        res.clearCookie('refreshToken', getRefreshCookieOptions());
         res.status(200).json({ success: true, message: 'Logged out successfully' });
     } catch (error) {
         next(error);
@@ -150,9 +156,7 @@ export const refreshToken = async (req, res, next) => {
         await user.save();
 
         res.cookie('refreshToken', newRefreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
+            ...getRefreshCookieOptions(),
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 

@@ -28,6 +28,7 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
+app.set('trust proxy', 1);
 const httpServer = createServer(app);
 
 app.use(cors({
@@ -48,6 +49,14 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 if (process.env.NODE_ENV === 'development') {
     app.use(morgan('dev'));
 }
+
+app.get('/', (req, res) => {
+    res.status(200).json({ success: true, status: 'ok', service: 'skillsync-server' });
+});
+
+app.get('/api/health', (req, res) => {
+    res.status(200).json({ success: true, status: 'ok' });
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);

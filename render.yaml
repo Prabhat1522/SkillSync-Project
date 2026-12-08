@@ -5,11 +5,14 @@ services:
     plan: free
     buildCommand: cd server && npm install
     startCommand: cd server && npm start
+    healthCheckPath: /api/health
     envVars:
       - key: PORT
         value: 5000
       - key: NODE_ENV
         value: production
+      - key: SERVER_URL
+        sync: false
       - key: CLIENT_URL
         sync: false
       - key: CORS_ORIGINS
@@ -20,9 +23,21 @@ services:
         sync: false
       - key: JWT_REFRESH_SECRET
         sync: false
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASS
         sync: false
+      - key: EMAIL_FROM
+        value: SkillSync <noreply@skillsync.app>
       - key: GROQ_API_KEY
         sync: false
